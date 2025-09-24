@@ -104,7 +104,7 @@ The system consists of five main components:
 
 ## 🎯 Dataset
 
-The system uses a curated subset of 21 classic movies including:
+The system uses a curated subset of 400 diverse movies including:
 - **Sci-Fi**: 2001: A Space Odyssey, The Matrix, Star Wars, Jurassic Park
 - **Crime**: The Godfather, Goodfellas, Pulp Fiction
 - **Thriller**: Jaws, Silence of the Lambs, Rear Window, The Shining
@@ -152,10 +152,10 @@ OPENAI_API_KEY=your_openai_api_key_here
 
 ## 📊 Performance
 
-- **Setup Time**: ~7 seconds (first run with embeddings creation)
+- **Setup Time**: ~24 seconds (first run with embeddings creation)
 - **Query Time**: ~0.5 seconds (with loaded embeddings)
-- **Index Size**: ~50KB (21 movies, 384-dim embeddings)
-- **Memory Usage**: ~100MB (loaded models)
+- **Index Size**: ~200KB (400 movies, 810 chunks, 384-dim embeddings)
+- **Memory Usage**: ~150MB (loaded models)
 
 ## 🔧 Development
 
