@@ -48,9 +48,11 @@ python main.py --query "space adventure films" --top_k 5
 # Pretty print output
 python main.py --query "crime boss family drama" --pretty
 
-# Use alternative generators
-python main.py --query "sci-fi movies" --generator_provider huggingface
+# Test without API key (uses local generator)
 python main.py --query "sci-fi movies" --generator_provider local
+
+# Use HuggingFace Transformers (free alternative)
+python main.py --query "sci-fi movies" --generator_provider huggingface
 ```
 
 ### 4. Example Output
