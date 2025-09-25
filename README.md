@@ -26,63 +26,14 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Basic Usage
+### 2. Quick Start
 
-**Option A: With OpenAI API Key (Recommended)**
+**Set your OpenAI API key and run:**
 ```bash
-# Set your OpenAI API key and run
-export OPENAI_API_KEY="sk-your-api-key-here"
-python main.py --query "movies about artificial intelligence"
-
-# Or set it inline for a single command
-OPENAI_API_KEY="sk-your-api-key-here" python main.py --query "movies about artificial intelligence" --pretty
+OPENAI_API_KEY="sk-your-key" python main.py --query "movies about artificial intelligence" --pretty
 ```
 
-**Option B: Without API Key (Free Alternative)**
-```bash
-# Use local template-based generator (no API key needed)
-python main.py --query "movies about artificial intelligence" --generator_provider local
-
-# Use HuggingFace Transformers (free, downloads model on first run)
-python main.py --query "movies about artificial intelligence" --generator_provider huggingface
-```
-
-**Option C: Create .env file (Optional)**
-```bash
-# Create .env file with your API key
-echo "OPENAI_API_KEY=sk-your-api-key-here" > .env
-python main.py --query "movies about artificial intelligence"
-```
-
-### 3. Example Commands
-
-```bash
-# Basic query with OpenAI (requires API key)
-python main.py --query "movies about artificial intelligence"
-
-# Get more results with pretty output
-python main.py --query "space adventure films" --top_k 5 --pretty
-
-# Test without API key using local generator
-python main.py --query "crime boss family drama" --generator_provider local
-
-# Use HuggingFace Transformers (free alternative)
-python main.py --query "sci-fi movies" --generator_provider huggingface
-```
-
-### 4. Quick Start (No API Key Required)
-
-If you want to test the system immediately without setting up an API key:
-
-```bash
-# Test with local generator (works immediately)
-python main.py --query "movies about artificial intelligence" --generator_provider local --pretty
-
-# Test with HuggingFace (downloads model on first run)
-python main.py --query "movies about artificial intelligence" --generator_provider huggingface --pretty
-```
-
-### 5. Example Output
+### 3. Example Output
 
 ```json
 {
@@ -158,47 +109,15 @@ Each movie includes detailed plot summaries with character development, themes, 
 
 ## ⚙️ Configuration
 
-### Embedding Providers
-
-**Sentence Transformers (Default)**
-- Model: `all-MiniLM-L6-v2` (384 dimensions)
-- No API key required
-- Fast local processing
-- Good semantic understanding
-
-**OpenAI**
-- Model: `text-embedding-ada-002` (1536 dimensions)  
-- Requires `OPENAI_API_KEY` environment variable
-- Higher quality embeddings
-- API costs apply
-
-### Generation Providers
-
-**OpenAI (Default)**
-- Model: `gpt-3.5-turbo`
-- Requires `OPENAI_API_KEY` environment variable
-- High-quality natural language responses
-- Excellent reasoning capabilities
-- Perfect for production use
-
-**HuggingFace Transformers**
-- Model: `gpt2` (or other models)
-- No API key required
-- Local processing
-- Good quality responses
-- Free alternative to OpenAI
-
-**Local Template-Based**
-- Pattern-matching responses
-- No API key required
-- Instant generation
-- Fallback option for demos
+**Embeddings**: Sentence Transformers (default) or OpenAI  
+**Generator**: OpenAI GPT-3.5-turbo  
+**Chunking**: 300 words per chunk, 50-word overlap
 
 ### Environment Variables
 
-Create a `.env` file for API keys:
 ```bash
-OPENAI_API_KEY=your_openai_api_key_here
+# Required: Set OpenAI API key
+export OPENAI_API_KEY="your-api-key-here"
 ```
 
 ## 📊 Performance
@@ -247,32 +166,15 @@ python rag_pipeline.py
 
 ## 📈 Example Queries
 
-Try these queries to explore the system:
-
-**Genre-Based**
 ```bash
-# With OpenAI (requires API key)
-OPENAI_API_KEY="sk-your-key" python main.py --query "science fiction movies with space travel"
+# Genre-based queries
+OPENAI_API_KEY="sk-your-key" python main.py --query "science fiction movies" --pretty
 
-# Without API key (free alternatives)
-python main.py --query "psychological thriller films" --generator_provider local
-python main.py --query "crime family drama movies" --generator_provider huggingface
-```
+# Theme-based queries  
+OPENAI_API_KEY="sk-your-key" python main.py --query "movies about time travel" --pretty
 
-**Theme-Based** 
-```bash
-# Test AI movies query
-python main.py --query "movies about artificial intelligence" --generator_provider local --pretty
-
-# Test space themes
-python main.py --query "films with time manipulation themes" --generator_provider huggingface
-```
-
-**Character-Based**
-```bash
-# Test character-based queries
-python main.py --query "movies with complex anti-heroes" --generator_provider local
-python main.py --query "films featuring father-son relationships" --generator_provider huggingface
+# Character-based queries
+OPENAI_API_KEY="sk-your-key" python main.py --query "films with anti-heroes" --pretty
 ```
 
 ## 🐛 Troubleshooting
@@ -284,12 +186,9 @@ pip install sentence-transformers
 
 **"OPENAI_API_KEY not set"**
 ```bash
-# Option 1: Set API key inline
-OPENAI_API_KEY="sk-your-key" python main.py --query "your query"
-
-# Option 2: Use free alternatives
-python main.py --query "your query" --generator_provider local
-python main.py --query "your query" --generator_provider huggingface
+# Set your OpenAI API key
+export OPENAI_API_KEY="sk-your-key-here"
+python main.py --query "your query"
 ```
 
 **Slow first query**
@@ -313,7 +212,7 @@ MIT License - feel free to use this code for learning and development.
 - **Dataset**: Wikipedia Movie Plots (curated subset)
 - **Embeddings**: Sentence Transformers library
 - **Vector Search**: Facebook FAISS
-- **LLM**: OpenAI GPT models (optional)
+- **LLM**: OpenAI GPT-3.5-turbo
 
 ---
 
