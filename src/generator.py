@@ -2,7 +2,7 @@
 Generator module for LLM-based response generation.
 
 This module handles generating structured responses using retrieved context
-and supports both OpenAI and local language models.
+and supports OpenAI, HuggingFace Transformers, and local language models.
 """
 
 import json
@@ -19,6 +19,13 @@ try:
     HAS_OPENAI = True
 except ImportError:
     HAS_OPENAI = False
+
+# Try importing HuggingFace transformers
+try:
+    from transformers import pipeline
+    HAS_TRANSFORMERS = True
+except ImportError:
+    HAS_TRANSFORMERS = False
 
 
 class ResponseGenerator:
@@ -151,6 +158,107 @@ Make sure your answer is accurate, helpful, and directly addresses the user's qu
             }
 
 
+class HuggingFaceGenerator(ResponseGenerator):
+    """HuggingFace transformers-based response generator."""
+    
+    def __init__(self, model_name: str = "gpt2", max_length: int = 512):
+        """
+        Initialize HuggingFace generator.
+        
+        Args:
+            model_name: HuggingFace model name
+            max_length: Maximum response length
+        """
+        if not HAS_TRANSFORMERS:
+            raise ImportError("transformers package not installed. Install with: pip install transformers")
+        
+        self.model_name = model_name
+        self.max_length = max_length
+        
+        print(f"Loading HuggingFace model: {model_name}")
+        self.generator = pipeline(
+            "text-generation", 
+            model=model_name,
+            max_length=max_length,
+            do_sample=True,
+            temperature=0.7
+        )
+        print(f"Initialized HuggingFace generator with model: {model_name}")
+    
+    def create_prompt(self, query: str, contexts: List[Dict[str, Any]]) -> str:
+        """Create a structured prompt for the LLM."""
+        
+        # Format contexts
+        context_text = ""
+        for i, context in enumerate(contexts):
+            context_text += f"\nContext {i+1}:\n"
+            context_text += f"Movie: {context['title']} ({context['year']})\n"
+            context_text += f"Plot: {context['chunk_text'][:200]}...\n"
+        
+        prompt = f"""You are a movie expert. Answer the user's question using the movie plot information provided.
+
+Question: {query}
+
+Movie Information:{context_text}
+
+Provide a JSON response with:
+- "answer": A helpful answer about the movies
+- "contexts": Relevant plot excerpts used
+- "reasoning": Brief explanation
+
+JSON Response:"""
+        
+        return prompt
+    
+    def generate_response(self, query: str, contexts: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Generate response using HuggingFace transformers."""
+        if not contexts:
+            return {
+                "answer": "I couldn't find any relevant movie information to answer your question.",
+                "contexts": [],
+                "reasoning": "No matching movie plots were found in the database."
+            }
+        
+        try:
+            prompt = self.create_prompt(query, contexts)
+            
+            # Generate response
+            response = self.generator(prompt, max_new_tokens=200, pad_token_id=50256)[0]
+            response_text = response['generated_text'][len(prompt):].strip()
+            
+            # Try to extract JSON from response
+            try:
+                # Find JSON in the response
+                start_idx = response_text.find('{')
+                end_idx = response_text.rfind('}') + 1
+                
+                if start_idx >= 0 and end_idx > start_idx:
+                    json_text = response_text[start_idx:end_idx]
+                    result = json.loads(json_text)
+                    
+                    # Validate required fields
+                    if all(key in result for key in ['answer', 'contexts', 'reasoning']):
+                        return result
+            
+            except (json.JSONDecodeError, ValueError):
+                pass
+            
+            # Fallback if JSON parsing fails - create structured response
+            best_match = contexts[0]
+            return {
+                "answer": f"Based on the movie plots, I found relevant information about *{best_match['title']}* ({best_match['year']}). {response_text[:150]}...",
+                "contexts": [context['chunk_text'][:200] + "..." for context in contexts[:2]],
+                "reasoning": f"Used HuggingFace {self.model_name} to analyze {len(contexts)} movie plot segments."
+            }
+        
+        except Exception as e:
+            return {
+                "answer": f"I encountered an error while generating the response: {str(e)}",
+                "contexts": [],
+                "reasoning": "Error occurred during HuggingFace response generation."
+            }
+
+
 class LocalGenerator(ResponseGenerator):
     """Simple template-based generator for cases without LLM access."""
     
@@ -237,17 +345,19 @@ class Generator:
         Initialize generator with specified provider.
         
         Args:
-            provider: Either "openai" or "local"
+            provider: Either "openai", "huggingface", or "local"
             **kwargs: Additional arguments for the provider
         """
         self.provider_name = provider
         
         if provider == "openai":
             self.provider = OpenAIGenerator(**kwargs)
+        elif provider == "huggingface":
+            self.provider = HuggingFaceGenerator(**kwargs)
         elif provider == "local":
             self.provider = LocalGenerator(**kwargs)
         else:
-            raise ValueError(f"Unknown provider: {provider}. Use 'openai' or 'local'")
+            raise ValueError(f"Unknown provider: {provider}. Use 'openai', 'huggingface', or 'local'")
         
         print(f"Initialized generator with provider: {provider}")
     

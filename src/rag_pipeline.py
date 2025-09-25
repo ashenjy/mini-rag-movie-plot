@@ -31,7 +31,7 @@ class RAGPipeline:
                  data_path: str = "data/movie_plots_subset.csv",
                  embedding_provider: str = "sentence-transformers",
                  embedding_model: str = "all-MiniLM-L6-v2",
-                 generator_provider: str = "local",
+                 generator_provider: str = "openai",
                  chunk_size: int = 300,
                  chunk_overlap: int = 50,
                  vector_store_path: Optional[str] = None):

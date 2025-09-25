@@ -26,10 +26,20 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Basic Usage
+### 2. Set up OpenAI API Key
 
 ```bash
-# Query the system
+# Create .env file with your OpenAI API key
+echo "OPENAI_API_KEY=your_api_key_here" > .env
+
+# Or export as environment variable
+export OPENAI_API_KEY="your_api_key_here"
+```
+
+### 3. Basic Usage
+
+```bash
+# Query the system (uses OpenAI GPT by default)
 python main.py --query "movies about artificial intelligence"
 
 # Get more results
@@ -37,9 +47,13 @@ python main.py --query "space adventure films" --top_k 5
 
 # Pretty print output
 python main.py --query "crime boss family drama" --pretty
+
+# Use alternative generators
+python main.py --query "sci-fi movies" --generator_provider huggingface
+python main.py --query "sci-fi movies" --generator_provider local
 ```
 
-### 3. Example Output
+### 4. Example Output
 
 ```json
 {
@@ -131,17 +145,25 @@ Each movie includes detailed plot summaries with character development, themes, 
 
 ### Generation Providers
 
-**Local Template-Based (Default)**
+**OpenAI (Default)**
+- Model: `gpt-3.5-turbo`
+- Requires `OPENAI_API_KEY` environment variable
+- High-quality natural language responses
+- Excellent reasoning capabilities
+- Perfect for production use
+
+**HuggingFace Transformers**
+- Model: `gpt2` (or other models)
+- No API key required
+- Local processing
+- Good quality responses
+- Free alternative to OpenAI
+
+**Local Template-Based**
 - Pattern-matching responses
 - No API key required
 - Instant generation
-- Good for basic queries
-
-**OpenAI**
-- Model: `gpt-3.5-turbo`
-- Requires `OPENAI_API_KEY` environment variable
-- Natural language responses
-- Better reasoning capabilities
+- Fallback option for demos
 
 ### Environment Variables
 

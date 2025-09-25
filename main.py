@@ -89,9 +89,9 @@ Examples:
     
     parser.add_argument(
         "--generator_provider", 
-        choices=["local", "openai"],
-        default="local",
-        help="Response generator provider (default: local)"
+        choices=["openai", "huggingface", "local"],
+        default="openai",
+        help="Response generator provider (default: openai)"
     )
     
     parser.add_argument(
@@ -159,7 +159,7 @@ def handle_system_info(pipeline: RAGPipeline) -> Dict[str, Any]:
     # Add additional runtime information
     info["available_providers"] = {
         "embeddings": ["sentence-transformers", "openai"],
-        "generators": ["local", "openai"]
+        "generators": ["openai", "huggingface", "local"]
     }
     
     return info
