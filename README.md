@@ -26,36 +26,63 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Set up OpenAI API Key
+### 2. Basic Usage
 
+**Option A: With OpenAI API Key (Recommended)**
 ```bash
-# Create .env file with your OpenAI API key
-echo "OPENAI_API_KEY=your_api_key_here" > .env
-
-# Or export as environment variable
-export OPENAI_API_KEY="your_api_key_here"
-```
-
-### 3. Basic Usage
-
-```bash
-# Query the system (uses OpenAI GPT by default)
+# Set your OpenAI API key and run
+export OPENAI_API_KEY="sk-your-api-key-here"
 python main.py --query "movies about artificial intelligence"
 
-# Get more results
-python main.py --query "space adventure films" --top_k 5
+# Or set it inline for a single command
+OPENAI_API_KEY="sk-your-api-key-here" python main.py --query "movies about artificial intelligence" --pretty
+```
 
-# Pretty print output
-python main.py --query "crime boss family drama" --pretty
+**Option B: Without API Key (Free Alternative)**
+```bash
+# Use local template-based generator (no API key needed)
+python main.py --query "movies about artificial intelligence" --generator_provider local
 
-# Test without API key (uses local generator)
-python main.py --query "sci-fi movies" --generator_provider local
+# Use HuggingFace Transformers (free, downloads model on first run)
+python main.py --query "movies about artificial intelligence" --generator_provider huggingface
+```
+
+**Option C: Create .env file (Optional)**
+```bash
+# Create .env file with your API key
+echo "OPENAI_API_KEY=sk-your-api-key-here" > .env
+python main.py --query "movies about artificial intelligence"
+```
+
+### 3. Example Commands
+
+```bash
+# Basic query with OpenAI (requires API key)
+python main.py --query "movies about artificial intelligence"
+
+# Get more results with pretty output
+python main.py --query "space adventure films" --top_k 5 --pretty
+
+# Test without API key using local generator
+python main.py --query "crime boss family drama" --generator_provider local
 
 # Use HuggingFace Transformers (free alternative)
 python main.py --query "sci-fi movies" --generator_provider huggingface
 ```
 
-### 4. Example Output
+### 4. Quick Start (No API Key Required)
+
+If you want to test the system immediately without setting up an API key:
+
+```bash
+# Test with local generator (works immediately)
+python main.py --query "movies about artificial intelligence" --generator_provider local --pretty
+
+# Test with HuggingFace (downloads model on first run)
+python main.py --query "movies about artificial intelligence" --generator_provider huggingface --pretty
+```
+
+### 5. Example Output
 
 ```json
 {
@@ -224,23 +251,28 @@ Try these queries to explore the system:
 
 **Genre-Based**
 ```bash
-python main.py --query "science fiction movies with space travel"
-python main.py --query "psychological thriller films"
-python main.py --query "crime family drama movies"
+# With OpenAI (requires API key)
+OPENAI_API_KEY="sk-your-key" python main.py --query "science fiction movies with space travel"
+
+# Without API key (free alternatives)
+python main.py --query "psychological thriller films" --generator_provider local
+python main.py --query "crime family drama movies" --generator_provider huggingface
 ```
 
 **Theme-Based** 
 ```bash
-python main.py --query "movies about artificial intelligence"
-python main.py --query "films with time manipulation themes"  
-python main.py --query "stories about redemption and transformation"
+# Test AI movies query
+python main.py --query "movies about artificial intelligence" --generator_provider local --pretty
+
+# Test space themes
+python main.py --query "films with time manipulation themes" --generator_provider huggingface
 ```
 
 **Character-Based**
 ```bash
-python main.py --query "movies with complex anti-heroes"
-python main.py --query "films featuring father-son relationships"
-python main.py --query "stories with unreliable narrators"
+# Test character-based queries
+python main.py --query "movies with complex anti-heroes" --generator_provider local
+python main.py --query "films featuring father-son relationships" --generator_provider huggingface
 ```
 
 ## 🐛 Troubleshooting
@@ -252,8 +284,12 @@ pip install sentence-transformers
 
 **"OPENAI_API_KEY not set"**
 ```bash
-# Use local provider instead
+# Option 1: Set API key inline
+OPENAI_API_KEY="sk-your-key" python main.py --query "your query"
+
+# Option 2: Use free alternatives
 python main.py --query "your query" --generator_provider local
+python main.py --query "your query" --generator_provider huggingface
 ```
 
 **Slow first query**
